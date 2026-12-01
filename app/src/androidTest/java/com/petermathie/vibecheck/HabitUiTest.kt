@@ -984,17 +984,17 @@ class HabitUiTest {
         captureFixture("habits-measurement-locked-settings")
         chooseGoal("At least")
         input("Goal value").performTextInput("10")
-        button("Done").performClick()
-        compose.onNodeWithContentDescription("Close").performClick()
+        button("Done").performSemanticsAction(SemanticsActions.OnClick) { it() }
+        compose.onNodeWithContentDescription("Close").performSemanticsAction(SemanticsActions.OnClick) { it() }
         compose.onNodeWithText("Save changes?").assertExists()
         assertExitActionsShareRow("Keep editing", "Discard", "Save")
-        compose.onNodeWithContentDescription("Close").performClick()
+        compose.onNodeWithContentDescription("Close").performSemanticsAction(SemanticsActions.OnClick) { it() }
         input("Habit name").assertTextContains("Unsaved")
-        compose.onNodeWithContentDescription("Close").performClick()
+        compose.onNodeWithContentDescription("Close").performSemanticsAction(SemanticsActions.OnClick) { it() }
         compose.onNodeWithText("Save changes?").assertExists()
         button("Keep editing").performClick()
         input("Habit name").assertTextContains("Unsaved")
-        compose.onNodeWithContentDescription("Close").performClick()
+        compose.onNodeWithContentDescription("Close").performSemanticsAction(SemanticsActions.OnClick) { it() }
         button("Discard").performClick()
         assertEquals(tracker, runBlocking { database.editorDao().trackers().first().single() })
         assertEquals(number, runBlocking { database.editorDao().fields().first().single() })
@@ -1543,6 +1543,9 @@ class HabitUiTest {
         button("Archive").performClick()
         button("Archive").performClick()
         awaitSaved { database.editorDao().trackers().first().single().isArchived }
+        compose.waitUntil(15_000) {
+            compose.onAllNodesWithText("Archived habits").fetchSemanticsNodes().isNotEmpty()
+        }
         button("Delete").performScrollTo().performClick()
         button("Delete permanently").performClick()
         awaitSaved { database.editorDao().trackers().first().isEmpty() }
