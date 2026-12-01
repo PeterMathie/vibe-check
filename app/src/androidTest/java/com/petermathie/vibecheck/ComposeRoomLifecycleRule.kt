@@ -1,5 +1,7 @@
 package com.petermathie.vibecheck
 
+import android.view.inspector.WindowInspector
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.lifecycle.ViewModel
@@ -50,21 +52,27 @@ class ComposeRoomLifecycleRule(
     }
 }
 
-internal fun ComposeContentTestRule.pressNativeBack() {
+internal fun ComposeContentTestRule.pressNativeBack(dismissed: SemanticsMatcher) {
     val instrumentation = InstrumentationRegistry.getInstrumentation()
+    onNode(dismissed).assertExists()
     waitForIdle()
     waitUntil(15_000) {
         var targetResumed = false
         instrumentation.runOnMainSync {
-            targetResumed = ActivityLifecycleMonitorRegistry.getInstance()
+            val activityResumed = ActivityLifecycleMonitorRegistry.getInstance()
                 .getActivitiesInStage(Stage.RESUMED)
                 .any {
                     it.packageName == instrumentation.targetContext.packageName &&
                         !it.isFinishing && !it.isDestroyed && it.window.decorView.isShown
                 }
+            targetResumed = activityResumed && WindowInspector.getGlobalWindowViews().any {
+                it.context.packageName == instrumentation.targetContext.packageName &&
+                    it.isAttachedToWindow && it.isShown && it.hasWindowFocus()
+            }
         }
         targetResumed
     }
     instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+    waitUntil(15_000) { onAllNodes(dismissed).fetchSemanticsNodes().isEmpty() }
     waitForIdle()
 }

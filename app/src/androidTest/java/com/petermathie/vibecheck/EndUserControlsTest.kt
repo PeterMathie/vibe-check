@@ -313,7 +313,7 @@ class EndUserControlsTest {
         val inspect = map.fetchSemanticsNode().config[SemanticsActions.CustomActions].first { it.label.startsWith("Inspect CHEST") }
         compose.runOnIdle { assertTrue(inspect.action()) }
         modal.assertIsDisplayed()
-        compose.pressNativeBack()
+        compose.pressNativeBack(hasTestTag("Home muscle activity"))
         modal.assertDoesNotExist()
     }
 
@@ -831,7 +831,7 @@ class EndUserControlsTest {
         assertEquals(day, state.homeRecencyDay)
         compose.runOnIdle { state = state.copy(selectedHistoryDay = day, historyDay = HistoryDayDetail(day, emptyList())) }
         compose.onNodeWithText("No logged activity").assertIsDisplayed()
-        compose.pressNativeBack()
+        compose.pressNativeBack(hasTestTag("Home day activity"))
         modal.assertDoesNotExist()
         compose.runOnIdle { state = state.copy(selectedHistoryDay = day) }
         compose.onNodeWithTag("Home day activity overlay").performTouchInput { click(Offset(5f, 5f)) }

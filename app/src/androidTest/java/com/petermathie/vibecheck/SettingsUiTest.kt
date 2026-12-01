@@ -136,7 +136,7 @@ class SettingsUiTest {
         val list = compose.onNode(hasScrollToIndexAction())
         list.performScrollToNode(hasText("Remove demo data"))
         compose.onNodeWithText("Remove demo data").performClick()
-        compose.pressNativeBack()
+        compose.pressNativeBack(hasText("Remove all demo personal data?"))
         compose.onNodeWithText("Remove all demo personal data?").assertDoesNotExist()
         compose.runOnIdle {
             assertNull(removalResult)
@@ -146,7 +146,7 @@ class SettingsUiTest {
         list.performScrollToNode(hasContentDescription("About Reduced motion"))
         compose.onNodeWithContentDescription("About Reduced motion").performClick()
         compose.onNodeWithText("Reduced motion disables touch ripples", substring = true).assertExists()
-        compose.pressNativeBack()
+        compose.pressNativeBack(hasText("Reduced motion disables touch ripples", substring = true))
         compose.onNodeWithText("Reduced motion disables touch ripples", substring = true).assertDoesNotExist()
         compose.runOnIdle { assertEquals(0, backs) }
 

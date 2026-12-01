@@ -830,7 +830,7 @@ class HabitUiTest {
         input("Maximum goal").performTextInput("30")
         compose.onNodeWithContentDescription("Measurement type").performScrollTo().performClick()
         menuOption("Number").assertIsSelected()
-        compose.pressNativeBack()
+        compose.pressNativeBack(isPopup())
         compose.onAllNodes(isPopup()).assertCountEquals(0)
         input("Measurement name").assertTextContains("Time practised")
         input("Unit (optional)").assertTextContains("min")
