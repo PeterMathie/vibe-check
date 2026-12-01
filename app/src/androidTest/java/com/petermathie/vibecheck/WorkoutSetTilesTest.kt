@@ -1235,6 +1235,9 @@ class WorkoutSetTilesTest {
             compose.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText(title).performTouchInput { doubleClick() }
+        compose.waitUntil(15_000) {
+            compose.onAllNodesWithContentDescription("Set 1 for Handstand").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithContentDescription("Workout exercise list")
             .performScrollToNode(hasContentDescription("Set 1 for Handstand"))
         compose.onNodeWithContentDescription("Time Under Tension for Handstand set 1").assertTextContains("3")
