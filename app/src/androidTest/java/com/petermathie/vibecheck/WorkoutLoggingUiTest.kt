@@ -691,6 +691,9 @@ class WorkoutLoggingUiTest {
             }
         }
 
+        compose.waitUntil(15_000) {
+            compose.onAllNodesWithContentDescription("Set 1 for Bench press").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onAllNodes(hasScrollAction())[0].performScrollToNode(hasText("Delete workout"))
         compose.onNodeWithText("Delete workout").performClick()
         compose.onNodeWithText("Delete workout?").assertIsDisplayed()
