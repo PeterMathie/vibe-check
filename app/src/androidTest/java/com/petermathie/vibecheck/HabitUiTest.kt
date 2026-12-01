@@ -1483,12 +1483,14 @@ class HabitUiTest {
             }
         }
         input("Habit name").performTextReplacement("Edited")
-        button("Save").performClick()
+        button("Save").performSemanticsAction(SemanticsActions.OnClick) { it() }
+        compose.runOnIdle { assertEquals(1, attempts) }
         compose.onNodeWithText("Fixture save rejected").assertExists()
         input("Habit name").assertTextContains("Edited")
         assertEquals(tracker, runBlocking { database.editorDao().trackers().first().single() })
-        button("Save").performClick()
+        button("Save").performSemanticsAction(SemanticsActions.OnClick) { it() }
         awaitSaved { database.editorDao().trackers().first().single().name == "Edited" }
+        compose.runOnIdle { assertEquals(2, attempts) }
     }
 
     @Test(timeout = 120_000)
