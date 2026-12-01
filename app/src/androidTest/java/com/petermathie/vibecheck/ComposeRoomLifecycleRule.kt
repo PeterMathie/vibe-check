@@ -7,6 +7,8 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewModelScope
 import androidx.room.RoomDatabase
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.runBlocking
@@ -50,9 +52,18 @@ class ComposeRoomLifecycleRule(
 
 internal fun ComposeContentTestRule.pressNativeBack() {
     val instrumentation = InstrumentationRegistry.getInstrumentation()
+    waitForIdle()
     waitUntil(15_000) {
-        instrumentation.uiAutomation.rootInActiveWindow?.packageName?.toString() ==
-            instrumentation.targetContext.packageName
+        var targetResumed = false
+        instrumentation.runOnMainSync {
+            targetResumed = ActivityLifecycleMonitorRegistry.getInstance()
+                .getActivitiesInStage(Stage.RESUMED)
+                .any {
+                    it.packageName == instrumentation.targetContext.packageName &&
+                        !it.isFinishing && !it.isDestroyed && it.window.decorView.isShown
+                }
+        }
+        targetResumed
     }
     instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
     waitForIdle()
