@@ -99,6 +99,11 @@ empty muscles from legacy fallback. New set snapshots own their muscles; old
 records retain workout-level mappings. Reference videos stay local, base/variant
 owned and outside JSON.
 
+For supplied muscle-mapping tables, imported child rows or explicit parent
+presence flags select which owners' mappings are replaced. This includes false/0
+flags with no mappings; omitted flags and omitted child rows preserve the owner's
+existing mappings, even when the supplied array is empty.
+
 ROM and Distance never share fields. Legacy ROM(cm) remains unchanged, including
 finite historical signed values. New Distance inputs use the existing finite,
 nonnegative entry limits and cm defaults. Raw inactive buffers do not become

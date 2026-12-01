@@ -38,7 +38,7 @@ internal fun ArchiveScreen(vm: EditorViewModel, onBack: () -> Unit = {}) {
             item { Text("Exercises", style = MaterialTheme.typography.titleLarge) }
             items(archivedExercises.size, key = { archivedExercises[it].id }) { index ->
                 val exercise = archivedExercises[index]
-                ArchivedItem(exercise.canonicalName) { vm.saveExerciseSettings(exercise.copy(isArchived = false)) }
+                ArchivedItem(exercise.canonicalName) { vm.restoreExercise(exercise.id) }
             }
         }
         if (archivedTrackers.isNotEmpty()) {

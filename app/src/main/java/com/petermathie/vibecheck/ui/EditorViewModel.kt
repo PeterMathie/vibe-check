@@ -748,6 +748,12 @@ class EditorViewModel @Inject constructor(private val db: VibeDatabase) : ViewMo
             storeItemMuscles(row.id, null, muscleRoles)
         }
     }
+    fun restoreExercise(id: String) = write {
+        db.withTransaction {
+            val current = requireNotNull(dao.exerciseById(id)) { "Exercise no longer exists" }
+            dao.exercise(current.copy(isArchived = false))
+        }
+    }
     fun saveExerciseSettings(row: ExerciseEntity) = write {
         db.withTransaction {
             val current = requireNotNull(dao.exerciseById(row.id)) { "Exercise no longer exists" }

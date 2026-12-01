@@ -130,11 +130,12 @@ class NavigationUiTest {
             ApplicationProvider.getApplicationContext<Context>(),
             VibeDatabase::class.java,
         ).build()
+        val archivedExercise = ExerciseEntity(
+            "archived-exercise", "Old exercise", "STRENGTH", "", null, null, "custom", true, true,
+        )
         runBlocking {
             database.editorDao().programme(ProgrammeEntity("archived-plan", "Old plan", "STRENGTH", false, true))
-            database.editorDao().exercise(
-                ExerciseEntity("archived-exercise", "Old exercise", "STRENGTH", "", null, null, "custom", true, true),
-            )
+            database.editorDao().exercise(archivedExercise)
             database.editorDao().tracker(TrackerEntity("archived-habit", "Old habit", false, true))
         }
         val viewModel = lifecycle.own(EditorViewModel(database))
@@ -160,6 +161,17 @@ class NavigationUiTest {
         compose.waitUntil(5_000) {
             runBlocking { database.editorDao().archivedProgrammes().first().none { it.id == "archived-plan" } }
         }
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Old plan").fetchSemanticsNodes().isEmpty() }
+        val updatedExercise = archivedExercise.copy(inputConfig = "resistanceMetric=BANDS;measurementMetric=DISTANCE")
+        runBlocking { database.editorDao().exercise(updatedExercise) }
+        compose.onAllNodesWithText("Restore")[0].performClick()
+        compose.waitUntil(5_000) {
+            runBlocking { database.editorDao().exerciseById(archivedExercise.id)?.isArchived == false }
+        }
+        assertEquals(
+            updatedExercise.copy(isArchived = false),
+            runBlocking { database.editorDao().exerciseById(archivedExercise.id) },
+        )
         compose.onNodeWithContentDescription("Back to More").performClick()
         compose.onNodeWithText("Exercises").assertIsDisplayed()
     }

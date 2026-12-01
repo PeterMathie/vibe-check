@@ -48,7 +48,7 @@ private data class ExerciseItem(
     val effective: ExerciseEntity get() {
         val parent = ExerciseInputConfig.decode(base.inputConfig, base.trackingType, base.id)
         val config = if (variant == null) parent else ExerciseInputConfig.decode(
-            variant.inputConfig, variant.trackingType.ifBlank { base.trackingType }, base.id,
+            variant.inputConfig.ifBlank { base.inputConfig }, variant.trackingType.ifBlank { base.trackingType }, base.id,
             parent.manyTuts, parent.measurementOrder,
         )
         return base.copy(id = id, canonicalName = name,

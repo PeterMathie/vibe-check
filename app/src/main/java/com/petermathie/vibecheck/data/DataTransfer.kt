@@ -54,11 +54,15 @@ object DataTransfer {
         sql.beginTransaction()
         try {
             val newVariations = mutableSetOf<String>()
+            // Read explicit presence before legacy defaults are added to imported rows.
+            tables.forEach { table ->
+                if (!data.has(table)) return@forEach
+                require(data.get(table) is JSONArray) { "$table must be an array" }
+                replaceImportedMappings(sql, data, table, data.getJSONArray(table))
+            }
             tables.forEach { table ->
                 if(!data.has(table)) return@forEach
-                require(data.get(table) is JSONArray) { "$table must be an array" }
                 val rows=data.getJSONArray(table)
-                replaceImportedMappings(sql, data, table, rows)
                 val schema=ImportValidation.columns(sql,table)
                 val columns=schema.map { it.name };val keys=schema.filter { it.key }.map { it.name }
                 val seen=mutableSetOf<List<Any>>()
@@ -282,7 +286,7 @@ object DataTransfer {
             val parents = data.getJSONArray(ownerTable)
             repeat(parents.length()) {
                 val row = parents.getJSONObject(it)
-                if (row.optInt(presence) == 1 || row.opt(presence) == true) {
+                if (row.has(presence)) {
                     owners.add(row.getString(if (ownerTable == "workout_sets") "id" else owner))
                 }
             }

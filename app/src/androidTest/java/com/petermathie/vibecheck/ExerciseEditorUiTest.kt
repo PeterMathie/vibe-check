@@ -12,6 +12,7 @@ import com.petermathie.vibecheck.data.seed.DatabaseSeeder
 import com.petermathie.vibecheck.domain.programme.ExerciseInputConfig
 import com.petermathie.vibecheck.domain.programme.ExerciseMeasurement
 import com.petermathie.vibecheck.domain.programme.MeasurementMetric
+import com.petermathie.vibecheck.domain.programme.ResistanceMetric
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.CompositionLocalProvider
@@ -158,11 +159,19 @@ class ExerciseEditorUiTest {
     }
 
     @Test
-    fun variationMetricSelectionSavesWithoutChangingParentSettings() {
+    fun legacyVariationMeasurementEditsRetainInheritedResistanceAndParentSettings() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         database = Room.inMemoryDatabaseBuilder(context, VibeDatabase::class.java).build()
         runBlocking { DatabaseSeeder(context, database).seedIfNeeded() }
-        val parentBefore = runBlocking { database.editorDao().exerciseById("core:handstand")!!.inputConfig }
+        val parentBefore = runBlocking {
+            val dao = database.editorDao()
+            val parent = dao.exerciseById("core:handstand")!!
+            val config = ExerciseInputConfig.decode(parent.inputConfig, parent.trackingType, parent.id)
+                .withResistance(ResistanceMetric.BANDS).encode()
+            dao.exercise(parent.copy(inputConfig = config))
+            dao.variation(dao.variationOriginalById("handstand-wall")!!.copy(inputConfig = ""))
+            config
+        }
         val viewModel = lifecycle.own(EditorViewModel(database))
         compose.setContent { VibeCheckTheme { ExerciseEditor(viewModel) } }
         catalogue.performScrollToNode(hasText("Handstand"))
@@ -174,6 +183,14 @@ class ExerciseEditorUiTest {
         compose.waitUntil(15_000) {
             runBlocking { ExerciseInputConfig.decode(database.editorDao().variationById("handstand-wall")!!.inputConfig, "SKILL_HOLD").loggingMeasurement() == MeasurementMetric.RANGE_OF_MOTION }
         }
+        assertEquals(
+            ResistanceMetric.BANDS,
+            runBlocking {
+                ExerciseInputConfig.decode(
+                    database.editorDao().variationById("handstand-wall")!!.inputConfig, "SKILL_HOLD",
+                ).loggingResistance()
+            },
+        )
         assertEquals(parentBefore, runBlocking { database.editorDao().exerciseById("core:handstand")!!.inputConfig })
         compose.onNodeWithText("Wall handstand").performTouchInput { doubleClick() }
         compose.onNodeWithText("Modify measurements").performClick()

@@ -9,6 +9,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.petermathie.vibecheck.data.DataTransfer
 import com.petermathie.vibecheck.data.local.VibeDatabase
 import com.petermathie.vibecheck.data.local.WorkoutEntryDraftEntity
+import com.petermathie.vibecheck.data.local.WorkoutSetMuscleEntity
 import com.petermathie.vibecheck.data.seed.DatabaseSeeder
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.first
@@ -85,6 +86,34 @@ class ImportValidationTest {
         assertNull(dao.workoutById(current.id)!!.programmeNameSnapshot)
         assertNull(dao.setById(saved.id)!!.distanceValue)
         assertEquals("", dao.setById(saved.id)!!.distanceUnit)
+    }
+
+    @Test fun absentMuscleSnapshotsReplaceNewMappingsWhileLegacyOmissionsRetainThem() = runBlocking {
+        val dao = db.editorDao()
+        val id = fixture("workout_sets").getString("id")
+        val original = dao.setById(id)!!.copy(musclesSnapshotPresent = false)
+        dao.clearSetMuscles(id)
+        dao.set(original)
+        val backup = JSONObject(DataTransfer.export(db))
+        val sets = backup.getJSONObject("tables").getJSONArray("workout_sets")
+        val imported = (0 until sets.length()).map { sets.getJSONObject(it) }.single { it.getString("id") == id }
+        val mappings = listOf(WorkoutSetMuscleEntity(id, fixture("muscles").getString("id"), "PRIMARY"))
+
+        for (absent in listOf<Any>(0, false)) {
+            dao.set(original.copy(musclesSnapshotPresent = true))
+            dao.setMuscles(mappings)
+            val legacy = JSONObject(imported.toString()).apply { remove("musclesSnapshotPresent") }
+            DataTransfer.import(
+                db, document(rows("workout_sets", legacy).put("workout_set_muscles", JSONArray())),
+            )
+            assertTrue(dao.setById(id)!!.musclesSnapshotPresent)
+            assertEquals(mappings, dao.setMuscles(id))
+
+            imported.put("musclesSnapshotPresent", absent)
+            DataTransfer.import(db, backup.toString())
+            assertFalse(dao.setById(id)!!.musclesSnapshotPresent)
+            assertTrue(dao.setMuscles(id).isEmpty())
+        }
     }
 
     @Test fun portableOverridesAndEmptyMappingsStayIndependentAndLegacyImportsDoNotEraseThem() = runBlocking {
