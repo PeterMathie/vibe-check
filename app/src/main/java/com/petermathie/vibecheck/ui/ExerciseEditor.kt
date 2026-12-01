@@ -177,6 +177,7 @@ fun ExerciseEditor(vm: EditorViewModel, onBack: () -> Unit = {}) {
                     val index = ids.indexOf(requested ?: currentId)
                     if (index >= 0) {
                         pager.scrollToPage(index)
+                        currentId = ids[index]
                         if (requested != null) requestedPage.remove(base.id)
                     } else if (requested == null) pager.scrollToPage(0)
                 }
