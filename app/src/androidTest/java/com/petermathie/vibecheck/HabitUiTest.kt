@@ -1,8 +1,6 @@
 package com.petermathie.vibecheck
 
 import android.content.Context
-import android.view.KeyEvent
-import android.view.WindowManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -34,10 +32,6 @@ import androidx.compose.ui.test.*
 import androidx.room.Room
 import androidx.room.withTransaction
 import androidx.test.core.app.ApplicationProvider
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.Root
-import androidx.test.espresso.action.ViewActions.pressKey
-import androidx.test.espresso.matcher.ViewMatchers.isRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.petermathie.vibecheck.data.local.*
@@ -62,8 +56,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.hamcrest.Description
-import org.hamcrest.TypeSafeMatcher
 
 @RunWith(AndroidJUnit4::class)
 class HabitUiTest {
@@ -838,15 +830,7 @@ class HabitUiTest {
         input("Maximum goal").performTextInput("30")
         compose.onNodeWithContentDescription("Measurement type").performScrollTo().performClick()
         menuOption("Number").assertIsSelected()
-        onView(isRoot()).inRoot(object : TypeSafeMatcher<Root>() {
-            override fun describeTo(description: Description) {
-                description.appendText("the focused popup window")
-            }
-
-            override fun matchesSafely(root: Root): Boolean =
-                root.windowLayoutParams.orNull()?.type == WindowManager.LayoutParams.TYPE_APPLICATION_SUB_PANEL &&
-                    root.decorView.hasWindowFocus()
-        }).perform(pressKey(KeyEvent.KEYCODE_BACK))
+        compose.pressNativeBack()
         compose.onAllNodes(isPopup()).assertCountEquals(0)
         input("Measurement name").assertTextContains("Time practised")
         input("Unit (optional)").assertTextContains("min")

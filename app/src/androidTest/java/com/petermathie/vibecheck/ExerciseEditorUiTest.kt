@@ -200,7 +200,9 @@ class ExerciseEditorUiTest {
         compose.onNodeWithText("Tap muscle to cycle: none → primary → secondary").assertExists()
         compose.onNodeWithContentDescription("Distance (cm)").performScrollTo().performClick()
         compose.onNodeWithText("Create").performClick()
-        compose.waitUntil(15_000) { vm.variations.value.any { it.name == "Independent reach" } }
+        compose.waitUntil(15_000) {
+            compose.onAllNodesWithText("Independent reach").fetchSemanticsNodes().isNotEmpty()
+        }
         val created = vm.variations.value.single { it.name == "Independent reach" }
         assertEquals("core:handstand", created.exerciseId)
         assertEquals(MeasurementMetric.DISTANCE, ExerciseInputConfig.decode(created.inputConfig, created.trackingType).loggingMeasurement())

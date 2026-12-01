@@ -1,6 +1,5 @@
 package com.petermathie.vibecheck
 
-import android.view.KeyEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,10 +37,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.pressKey
-import androidx.test.espresso.matcher.RootMatchers.isDialog
-import androidx.test.espresso.matcher.ViewMatchers.isRoot
 import com.petermathie.vibecheck.domain.model.ActiveWorkout
 import com.petermathie.vibecheck.domain.model.ActivityDay
 import com.petermathie.vibecheck.domain.model.AnatomySex
@@ -318,12 +313,7 @@ class EndUserControlsTest {
         val inspect = map.fetchSemanticsNode().config[SemanticsActions.CustomActions].first { it.label.startsWith("Inspect CHEST") }
         compose.runOnIdle { assertTrue(inspect.action()) }
         modal.assertIsDisplayed()
-        onView(isRoot()).inRoot(isDialog())
-            .check { view, error ->
-                if (error != null) throw error
-                assertTrue("The native dialog owns input focus before Back", view.hasWindowFocus())
-            }
-            .perform(pressKey(KeyEvent.KEYCODE_BACK))
+        compose.pressNativeBack()
         modal.assertDoesNotExist()
     }
 
@@ -841,12 +831,7 @@ class EndUserControlsTest {
         assertEquals(day, state.homeRecencyDay)
         compose.runOnIdle { state = state.copy(selectedHistoryDay = day, historyDay = HistoryDayDetail(day, emptyList())) }
         compose.onNodeWithText("No logged activity").assertIsDisplayed()
-        onView(isRoot()).inRoot(isDialog())
-            .check { view, error ->
-                if (error != null) throw error
-                assertTrue("The native dialog owns input focus before Back", view.hasWindowFocus())
-            }
-            .perform(pressKey(KeyEvent.KEYCODE_BACK))
+        compose.pressNativeBack()
         modal.assertDoesNotExist()
         compose.runOnIdle { state = state.copy(selectedHistoryDay = day) }
         compose.onNodeWithTag("Home day activity overlay").performTouchInput { click(Offset(5f, 5f)) }
