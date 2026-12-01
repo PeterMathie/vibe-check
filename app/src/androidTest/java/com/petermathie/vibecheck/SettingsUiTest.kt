@@ -57,7 +57,7 @@ class SettingsUiTest {
             compose.onNodeWithText(section).assertExists()
             controls.forEach { label ->
                 list.performScrollToNode(hasText(label))
-                compose.onNode(isToggleable() and hasAnySibling(hasText(label))).assertExists()
+                compose.onNodeWithContentDescription(label).assert(isToggleable())
             }
         }
         compose.onNodeWithText("Enable timer notifications").assertDoesNotExist()

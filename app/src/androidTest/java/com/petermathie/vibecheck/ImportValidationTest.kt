@@ -118,7 +118,7 @@ class ImportValidationTest {
         val variant = variants.first { it.exerciseId == row.getString("actualExerciseId") }
         val draft = com.petermathie.vibecheck.ui.emptyEntryDraft(row.getString("id"), 4).copy(
             setId = "raw-distance", romValue = "42.125", romUnit = "cm", distanceValue = "18.7500",
-            variationId = variant.id,
+            variationId = variant.id, rpe = ".",
         )
         val cached = com.petermathie.vibecheck.ui.encodeVariantDraft(
             draft, "measurementMetric=DISTANCE;reps=false", variant.name, variant.trackingType, variant.progressionRank,

@@ -68,7 +68,7 @@ internal object ImportValidation {
         oneOf("targetComparison", setOf("AT_LEAST", "AT_MOST", "EXACTLY", "RANGE"))
         oneOf("choiceIntensity", HabitChoiceIntensity.entries.map { it.name }.toSet())
         oneOf("heatmapMode", setOf("RELATIVE", "GOAL"))
-        range("rpe", 0.0, 10.0)
+        if (table != "workout_entry_drafts") range("rpe", 0.0, 10.0)
         range("targetRpe", 0.0, 10.0)
         if (table == "programmes") range("colourArgb", 0.0, 4_294_967_295.0)
         if (table == "body_measurements") {

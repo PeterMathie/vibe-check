@@ -10,6 +10,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.unit.Density
@@ -37,6 +38,7 @@ import com.petermathie.vibecheck.ui.EditorViewModel
 import com.petermathie.vibecheck.ui.WorkoutEditor
 import com.petermathie.vibecheck.ui.WorkoutSetDraftLogic
 import com.petermathie.vibecheck.ui.HistoryScreen
+import com.petermathie.vibecheck.ui.historyWorkoutTitle
 import com.petermathie.vibecheck.ui.ExerciseSettingsDialog
 import com.petermathie.vibecheck.ui.RestTimer
 import com.petermathie.vibecheck.ui.emptySet
@@ -246,7 +248,9 @@ class WorkoutSetTilesTest {
             compose.waitUntil(15_000) {
                 runBlocking { db.editorDao().setById(pending.id)?.holdMillis == 7_125L }
             }
-            assertNull(runBlocking { db.editorDao().entryDrafts(pending.workoutExerciseId).firstOrNull { it.setId == pending.id } })
+            assertEquals("7.125", runBlocking {
+                db.editorDao().entryDrafts(pending.workoutExerciseId).single { it.setId == pending.id }.timeHeld
+            })
         } finally {
             val remaining = preferences.getStringSet("locked_sets", emptySet()).orEmpty() -
                 setOf(untouched.id, pending.id)
@@ -1215,7 +1219,7 @@ class WorkoutSetTilesTest {
     }
 
     @Test
-    fun historyShowsBothRecordedTimingMeasurementsWithoutOpeningEdit() {
+    fun compactHistoryOpensEditorWithBothRecordedTimingMeasurements() {
         val workout = start()
         runBlocking {
             val row = db.editorDao().workoutExercises().first().first { it.workoutId == workout && it.actualExerciseId == "core:handstand" }
@@ -1224,9 +1228,16 @@ class WorkoutSetTilesTest {
             db.editorDao().set(emptySet(row.id, 1).copy(holdMillis = 3_000, timeUnderTensionMillis = 12_000))
         }
         val vm = lifecycle.own(EditorViewModel(db))
+        val session = runBlocking { db.editorDao().workouts().first().single { it.id == workout } }
         compose.setContent { VibeCheckTheme { HistoryScreen(vm, {}) } }
-        compose.waitUntil(15_000) { compose.onAllNodesWithText("3s · Total 12s").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("3s · Total 12s").assertExists()
+        compose.waitUntil(15_000) {
+            compose.onAllNodesWithText(historyWorkoutTitle(session)).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText(historyWorkoutTitle(session)).performClick()
+        compose.onNodeWithContentDescription("Workout exercise list")
+            .performScrollToNode(hasContentDescription("Set 1 for Handstand"))
+        compose.onNodeWithContentDescription("Time Under Tension for Handstand set 1").assertTextContains("3")
+        compose.onNodeWithContentDescription("Total Time for Handstand set 1").assertTextContains("12")
     }
 
     @Test
@@ -1551,7 +1562,8 @@ class WorkoutSetTilesTest {
         }
         compose.onNodeWithContentDescription("Reps for Handstand set 1").performTextReplacement("7.")
         select("Freestanding handstand")
-        compose.onNodeWithContentDescription("Range of motion for Handstand set 1").assertTextContains("cm", substring = true)
+        compose.onNodeWithContentDescription("Range of motion for Handstand set 1").assertTextContains("°", substring = true)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, androidx.compose.ui.text.AnnotatedString("")))
             .performTextReplacement("45")
         compose.waitUntil(15_000) { runBlocking { db.editorDao().setById(original.id)?.romValue == 45.0 } }
         restoration.emulateSavedInstanceStateRestore()
@@ -1568,7 +1580,7 @@ class WorkoutSetTilesTest {
         assertEquals(original.variationNameSnapshot, saved.variationNameSnapshot)
         assertEquals(original.variationRankSnapshot, saved.variationRankSnapshot)
         assertEquals(original.variationTrackingTypeSnapshot, saved.variationTrackingTypeSnapshot)
-        assertEquals("cm", saved.romUnit)
+        assertEquals("degrees", saved.romUnit)
         assertEquals(45.0, saved.romValue!!, 0.0)
         val context = ApplicationProvider.getApplicationContext<Context>()
         try {
@@ -1580,7 +1592,8 @@ class WorkoutSetTilesTest {
             val rest = context.getSharedPreferences("settings", 0).getLong("restEnd", 0)
             assertTrue(rest > System.currentTimeMillis())
             select("Freestanding handstand")
-            compose.onNodeWithContentDescription("Range of motion for Handstand set 1").assertTextContains("cm", substring = true)
+            compose.onNodeWithContentDescription("Range of motion for Handstand set 1").assertTextContains("°", substring = true)
+                .assertTextContains("45")
             compose.onNodeWithContentDescription("Edit completed set 1 for Handstand").assertExists()
             assertEquals(rest, context.getSharedPreferences("settings", 0).getLong("restEnd", 0))
         } finally {

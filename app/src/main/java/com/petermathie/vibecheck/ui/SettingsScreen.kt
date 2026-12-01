@@ -442,7 +442,7 @@ private fun SettingToggle(
                 Icon(Icons.Outlined.Info, contentDescription = "About $label")
             }
         }
-        Switch(value, onChange)
+        Switch(value, onChange, Modifier.semantics { contentDescription = label })
     }
 }
 

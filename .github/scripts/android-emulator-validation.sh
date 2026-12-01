@@ -13,10 +13,10 @@ capture_diagnostics() {
 
 gradle :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace
 
-# Exclude compilation from the runtime watchdog. The 282-case suite was still
-# progressing at 16 minutes in CI; allow complete results within a bounded run.
+# Exclude compilation from the runtime watchdog. The expanded suite completed
+# 292 cases before the 22-minute bound; retain time for the remaining cases.
 set +e
-timeout --signal=TERM --kill-after=30s 22m \
+timeout --signal=TERM --kill-after=30s 28m \
   gradle :app:connectedDebugAndroidTest --stacktrace
 test_status=$?
 set -e

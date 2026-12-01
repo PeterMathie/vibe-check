@@ -92,31 +92,31 @@ internal class WorkoutSetDraftLogic(
                 if (config.loggingWeightUnit == "lb") it / 2.2046226218 else it
             },
             reps = if (measurementMetric == MeasurementMetric.REPETITIONS) quantitativeInput(reps).value
-                else base.reps.takeIf { sameVariant },
+                else base.reps,
             variationId = draft.variationId,
             variationNameSnapshot = if (sameVariant) base.variationNameSnapshot else cached?.variantName ?: variation?.name.orEmpty(),
             variationTrackingTypeSnapshot = if (sameVariant) base.variationTrackingTypeSnapshot else cached?.trackingType ?: variation?.trackingType.orEmpty(),
             variationRankSnapshot = if (sameVariant) base.variationRankSnapshot else cached?.rank ?: variation?.progressionRank,
             holdMillis = if (config.timeHeld || config.manyTuts) durations.takeIf { it.isNotEmpty() }?.sum()
-                else base.holdMillis.takeIf { sameVariant },
+                else base.holdMillis,
             tutEntriesMillis = if (config.timeHeld || config.manyTuts) encodeTimingMillis(durations)
-                else base.tutEntriesMillis.takeIf { sameVariant } ?: "[]",
+                else base.tutEntriesMillis,
             timeUnderTensionMillis = if (config.timeUnderTension)
                 quantitativeInput(draft.timeUnderTension).value?.times(1000)?.toLong()
-                else base.timeUnderTensionMillis.takeIf { sameVariant },
+                else base.timeUnderTensionMillis,
             bandResistance = config.bandResistance,
             addedWeightKg = quantitativeInput(draft.addedWeight).value?.let {
                 if (preferredWeightUnit == "lb") it / 2.2046226218 else it
             },
             rpe = quantitativeInput(draft.rpe, 10.0).value,
             romValue = if (measurementMetric == MeasurementMetric.RANGE_OF_MOTION) quantitativeInput(draft.romValue).value
-                else base.romValue.takeIf { sameVariant },
+                else base.romValue,
             romUnit = if (measurementMetric == MeasurementMetric.RANGE_OF_MOTION) draft.romUnit
-                else base.romUnit.takeIf { sameVariant },
+                else base.romUnit,
             distanceValue = if (measurementMetric == MeasurementMetric.DISTANCE) quantitativeInput(draft.distanceValue).value
-                else base.distanceValue.takeIf { sameVariant },
+                else base.distanceValue,
             distanceUnit = if (measurementMetric == MeasurementMetric.DISTANCE) draft.distanceUnit
-                else base.distanceUnit.takeIf { sameVariant },
+                else base.distanceUnit,
             updatedAt = System.currentTimeMillis(),
         )
     }

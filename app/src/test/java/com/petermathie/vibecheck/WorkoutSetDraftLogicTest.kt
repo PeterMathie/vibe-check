@@ -364,6 +364,35 @@ class WorkoutSetDraftLogicTest {
     }
 
     @Test
+    fun changingVariantPreservesInactiveRecordedMeasurementsAndLegacyUnits() {
+        val saved = emptySet("row", 1).copy(
+            variationId = "original", weightKg = 17.0, reps = 5.0,
+            holdMillis = 30_000L, tutEntriesMillis = "[10000,20000]", timeUnderTensionMillis = 45_000L,
+            romValue = 12.25, romUnit = "cm", distanceValue = 18.75, distanceUnit = "cm",
+        )
+        val draft = emptyEntryDraft("row", 1).copy(
+            setId = saved.id, variationId = "next", tutEntries = "[\"1\",\"2\"]", timeUnderTension = "12",
+        )
+        val changed = requireNotNull(WorkoutSetDraftLogic(config(MeasurementMetric.SKILL_HOLD), saved).parsedSet(draft))
+        assertEquals("next", changed.variationId)
+        assertEquals(3_000L, changed.holdMillis)
+        assertEquals(12_000L, changed.timeUnderTensionMillis)
+        assertEquals(saved.weightKg, changed.weightKg)
+        assertEquals(saved.reps, changed.reps)
+        assertEquals(saved.romValue, changed.romValue)
+        assertEquals(saved.romUnit, changed.romUnit)
+        assertEquals(saved.distanceValue, changed.distanceValue)
+        assertEquals(saved.distanceUnit, changed.distanceUnit)
+
+        val repetitions = requireNotNull(WorkoutSetDraftLogic(config(MeasurementMetric.REPETITIONS), saved)
+            .parsedSet(draft.copy(performance = "8")))
+        assertEquals(8.0, repetitions.reps)
+        assertEquals(saved.holdMillis, repetitions.holdMillis)
+        assertEquals(saved.tutEntriesMillis, repetitions.tutEntriesMillis)
+        assertEquals(saved.timeUnderTensionMillis, repetitions.timeUnderTensionMillis)
+    }
+
+    @Test
     fun totalOnlyAndRomOnlyEntriesQualifyWithoutInventingAttempts() {
         val draft = emptyEntryDraft("row", 1).copy(timeUnderTension = "12.25")
         val configs = listOf(

@@ -189,9 +189,10 @@ class WorkoutEntryDraftTest {
 
         dao.saveSetWithSnapshots(pendingSet(persistedDraft, reps = 5), emptyList(), consumeDraft = false)
         assertNotNull(repository.finishWorkout(workoutId))
-        assertNull(dao.entryDraft(exerciseId))
+        assertEquals("Recorded raw buffers survive finishing", persistedDraft, dao.entryDraft(exerciseId))
         dao.persistEntryDraft(pendingDraft(exerciseId).copy(performance = "stale write after finish"))
-        assertNull(dao.entryDraft(exerciseId))
+        assertEquals("A stale active-logger write cannot replace finished history buffers",
+            persistedDraft, dao.entryDraft(exerciseId))
 
         val (nextWorkoutId, nextExerciseId) = startWorkout()
         dao.entryDraft(pendingDraft(nextExerciseId).copy(performance = "12"))

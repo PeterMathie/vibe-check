@@ -72,8 +72,9 @@ class HistoryUiTest {
         compose.onNodeWithText("Keyword search").performTextInput("Saved day")
         compose.onNodeWithText("Captured programme").assertIsDisplayed()
         compose.onNodeWithText("Captured programme").performClick()
+        compose.onNodeWithContentDescription("Change workout date").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Saved day").assertIsDisplayed()
-        compose.onNodeWithText("${formatHistoryWorkoutDate(time)},").assertIsDisplayed()
+        compose.onNodeWithText("${formatHistoryWorkoutDate(time)},", useUnmergedTree = true).assertIsDisplayed()
         val editorTitle = compose.onNodeWithText("Saved day").fetchSemanticsNode().boundsInRoot
         val editorDate = compose.onNodeWithContentDescription("Change workout date").fetchSemanticsNode().boundsInRoot
         val editorStart = compose.onNodeWithContentDescription("Change start time").fetchSemanticsNode().boundsInRoot
@@ -114,7 +115,8 @@ class HistoryUiTest {
         val today = LocalDate.now()
         compose.onNodeWithText("Choose Start before End.").assertDoesNotExist()
         compose.onNodeWithText("Start").performClick()
-        compose.onNode(hasText(today.dayOfMonth.toString()) and hasClickAction()).performClick()
+        val fullDate = today.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.FULL))
+        compose.onNode(hasText(fullDate, substring = true) and hasClickAction()).performClick()
         compose.onNodeWithText("Apply").performClick()
         compose.onNodeWithText("Without End, only Start day is shown.").assertDoesNotExist()
         compose.onNodeWithText("End").performClick()

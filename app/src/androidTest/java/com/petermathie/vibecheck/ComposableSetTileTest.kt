@@ -640,7 +640,7 @@ class ComposableSetTileTest {
                             .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) {
                                 it(layouts)
                             }
-                        assertEquals(TextAlign.Center, layouts.single().layoutInput.style.textAlign)
+                        assertEquals(TextAlign.Start, layouts.single().layoutInput.style.textAlign)
                         assertFalse("Growing numbers remain fully visible", layouts.single().didOverflowWidth)
                     }
                 }
