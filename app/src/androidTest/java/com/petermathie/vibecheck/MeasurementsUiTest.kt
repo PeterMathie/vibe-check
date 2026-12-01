@@ -569,7 +569,10 @@ class MeasurementsUiTest {
                 .performScrollTo().performClick()
             shownMonth = shownMonth.plusMonths(if (next) 1 else -1)
         }
-        compose.onNodeWithContentDescription("${formatDisplayDate(day)}:", substring = true)
+        compose.onNode(
+            hasContentDescription("${formatDisplayDate(day)}:", substring = true) and
+                hasText(day.dayOfMonth.toString()) and hasAnyAncestor(hasContentDescription("Bodyweight calendar")),
+        )
             .performScrollTo().performClick()
         compose.waitForIdle()
     }

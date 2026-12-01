@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.SemanticsActions
@@ -54,6 +55,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.awaitCancellation
 import org.junit.Assert.*
 import org.junit.After
 import org.junit.Before
@@ -327,6 +329,7 @@ class HabitUiTest {
     }
 
     @Test(timeout = 120_000)
+    @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
     fun dailyTextInputsStayUnboxedAndRightAlignedInEveryState() {
         createDatabase()
         val vm = lifecycle.own(EditorViewModel(database))
@@ -334,8 +337,11 @@ class HabitUiTest {
         compose.setContent {
             VibeCheckTheme(palette) {
                 key(palette) {
-                    Box(Modifier.width(300.dp).background(Color.Magenta)) {
-                        HabitDailyInput(vm, number, null, LocalDate.now().toEpochDay(), Color.Red)
+                    // Keep keyboard window movement out of focused-field pixel assertions.
+                    InterceptPlatformTextInput(interceptor = { _, _ -> awaitCancellation() }) {
+                        Box(Modifier.width(300.dp).background(Color.Magenta)) {
+                            HabitDailyInput(vm, number, null, LocalDate.now().toEpochDay(), Color.Red)
+                        }
                     }
                 }
             }

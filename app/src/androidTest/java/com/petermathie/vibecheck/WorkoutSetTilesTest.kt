@@ -38,7 +38,6 @@ import com.petermathie.vibecheck.ui.EditorViewModel
 import com.petermathie.vibecheck.ui.WorkoutEditor
 import com.petermathie.vibecheck.ui.WorkoutSetDraftLogic
 import com.petermathie.vibecheck.ui.HistoryScreen
-import com.petermathie.vibecheck.ui.historyWorkoutTitle
 import com.petermathie.vibecheck.ui.ExerciseSettingsDialog
 import com.petermathie.vibecheck.ui.RestTimer
 import com.petermathie.vibecheck.ui.emptySet
@@ -1221,19 +1220,21 @@ class WorkoutSetTilesTest {
     @Test
     fun compactHistoryOpensEditorWithBothRecordedTimingMeasurements() {
         val workout = start()
+        val title = "Timing history fixture"
         runBlocking {
             val row = db.editorDao().workoutExercises().first().first { it.workoutId == workout && it.actualExerciseId == "core:handstand" }
             val session = db.editorDao().workouts().first().first { it.id == workout }
-            db.editorDao().workout(session.copy(status = "FINISHED", finishedAt = System.currentTimeMillis()))
+            db.editorDao().workout(session.copy(
+                status = "FINISHED", finishedAt = System.currentTimeMillis(), programmeNameSnapshot = title,
+            ))
             db.editorDao().set(emptySet(row.id, 1).copy(holdMillis = 3_000, timeUnderTensionMillis = 12_000))
         }
         val vm = lifecycle.own(EditorViewModel(db))
-        val session = runBlocking { db.editorDao().workouts().first().single { it.id == workout } }
         compose.setContent { VibeCheckTheme { HistoryScreen(vm, {}) } }
         compose.waitUntil(15_000) {
-            compose.onAllNodesWithText(historyWorkoutTitle(session)).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText(historyWorkoutTitle(session)).performClick()
+        compose.onNodeWithText(title).performTouchInput { doubleClick() }
         compose.onNodeWithContentDescription("Workout exercise list")
             .performScrollToNode(hasContentDescription("Set 1 for Handstand"))
         compose.onNodeWithContentDescription("Time Under Tension for Handstand set 1").assertTextContains("3")

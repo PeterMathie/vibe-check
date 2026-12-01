@@ -384,6 +384,9 @@ class ProgressUiTest {
         compose.onNode(dailyBest)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "${formatDisplayDate(day)}, 74.67 kg"))
         scrollToNode(hasContentDescription("exercise sessions calendar"))
+        if (java.time.YearMonth.from(day) != java.time.YearMonth.from(today)) {
+            compose.onNodeWithContentDescription("Previous month for exercise sessions").performClick()
+        }
         compose.onNodeWithContentDescription("${formatDisplayDate(day)}: 2 exercise sessions").performClick().assertIsSelected()
         compose.onNodeWithText("2 exercise sessions").assertExists()
         assertEquals(before, runBlocking { database.editorDao().sets().first() })

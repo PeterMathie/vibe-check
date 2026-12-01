@@ -50,6 +50,9 @@ class ExerciseEditorUiTest {
         if (::database.isInitialized) database else null
     }
     private val compose get() = lifecycle.compose
+    private val catalogue get() = compose.onNode(
+        hasScrollToIndexAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange),
+    )
 
     @Test
     fun canonicalSettingsCanBeEditedForSeededExercise() {
@@ -98,7 +101,7 @@ class ExerciseEditorUiTest {
         val viewModel = lifecycle.own(EditorViewModel(database))
         compose.setContent { VibeCheckTheme { ExerciseEditor(viewModel) } }
 
-        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Handstand"))
+        catalogue.performScrollToNode(hasText("Handstand"))
         assertTrue(compose.onAllNodesWithText("Primary", substring = true).fetchSemanticsNodes().isNotEmpty())
         assertTrue(compose.onAllNodesWithText("Secondary", substring = true).fetchSemanticsNodes().isNotEmpty())
         compose.onNodeWithText("Handstand").assertHasClickAction()
@@ -116,9 +119,9 @@ class ExerciseEditorUiTest {
         compose.onNodeWithText("Attach reference video").assertIsDisplayed()
         compose.onNodeWithContentDescription("Close", substring = true).performClick()
 
-        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasContentDescription("Stretch"))
+        catalogue.performScrollToNode(hasContentDescription("Stretch"))
         compose.onNodeWithContentDescription("Stretch").performClick()
-        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Front split"))
+        catalogue.performScrollToNode(hasText("Front split"))
         compose.onNodeWithText("Front split").assertHasClickAction()
         compose.onNodeWithContentDescription("Duplicate Front split").assertDoesNotExist()
     }
@@ -162,7 +165,7 @@ class ExerciseEditorUiTest {
         val parentBefore = runBlocking { database.editorDao().exerciseById("core:handstand")!!.inputConfig }
         val viewModel = lifecycle.own(EditorViewModel(database))
         compose.setContent { VibeCheckTheme { ExerciseEditor(viewModel) } }
-        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Handstand"))
+        catalogue.performScrollToNode(hasText("Handstand"))
         compose.onNodeWithContentDescription("Next variant for Handstand").performClick()
         compose.onNodeWithText("Wall handstand").performTouchInput { doubleClick() }
         compose.onNodeWithText("Modify measurements").performClick()
@@ -185,7 +188,7 @@ class ExerciseEditorUiTest {
         val vm = lifecycle.own(EditorViewModel(database))
         val exerciseCount = runBlocking { database.editorDao().exercises().first().size }
         compose.setContent { VibeCheckTheme { ExerciseEditor(vm) } }
-        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Handstand"))
+        catalogue.performScrollToNode(hasText("Handstand"))
         compose.onNodeWithContentDescription("Next variant for Handstand").performClick()
         compose.onNodeWithTag("Exercise tile core:handstand").performScrollTo()
             .performTouchInput { doubleClick(Offset(center.x, height.toFloat() - 16f)) }

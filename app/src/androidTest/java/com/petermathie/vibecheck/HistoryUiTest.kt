@@ -71,7 +71,7 @@ class HistoryUiTest {
         assertTrue(removeBounds.left - dateBounds.right >= with(compose.density) { 12.dp.toPx() } - 1f)
         compose.onNodeWithText("Keyword search").performTextInput("Saved day")
         compose.onNodeWithText("Captured programme").assertIsDisplayed()
-        compose.onNodeWithText("Captured programme").performClick()
+        compose.onNodeWithText("Captured programme").performTouchInput { doubleClick() }
         compose.onNodeWithContentDescription("Change workout date").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Saved day").assertIsDisplayed()
         compose.onNodeWithText("${formatHistoryWorkoutDate(time)},", useUnmergedTree = true).assertIsDisplayed()
