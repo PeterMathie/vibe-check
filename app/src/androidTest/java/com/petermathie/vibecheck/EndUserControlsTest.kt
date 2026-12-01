@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.test.espresso.Espresso.pressBack
 import com.petermathie.vibecheck.domain.model.ActiveWorkout
 import com.petermathie.vibecheck.domain.model.ActivityDay
 import com.petermathie.vibecheck.domain.model.AnatomySex
@@ -313,7 +314,7 @@ class EndUserControlsTest {
         val inspect = map.fetchSemanticsNode().config[SemanticsActions.CustomActions].first { it.label.startsWith("Inspect CHEST") }
         compose.runOnIdle { assertTrue(inspect.action()) }
         modal.assertIsDisplayed()
-        compose.pressNativeBack(hasTestTag("Home muscle activity"))
+        pressBack()
         modal.assertDoesNotExist()
     }
 
@@ -831,7 +832,7 @@ class EndUserControlsTest {
         assertEquals(day, state.homeRecencyDay)
         compose.runOnIdle { state = state.copy(selectedHistoryDay = day, historyDay = HistoryDayDetail(day, emptyList())) }
         compose.onNodeWithText("No logged activity").assertIsDisplayed()
-        compose.pressNativeBack(hasTestTag("Home day activity"))
+        pressBack()
         modal.assertDoesNotExist()
         compose.runOnIdle { state = state.copy(selectedHistoryDay = day) }
         compose.onNodeWithTag("Home day activity overlay").performTouchInput { click(Offset(5f, 5f)) }

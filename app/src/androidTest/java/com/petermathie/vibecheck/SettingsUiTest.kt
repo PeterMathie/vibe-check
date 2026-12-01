@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.espresso.Espresso.pressBack
 import com.petermathie.vibecheck.data.DemoRemovalSummary
 import com.petermathie.vibecheck.data.local.VibeDatabase
 import com.petermathie.vibecheck.ui.EditorViewModel
@@ -136,7 +137,7 @@ class SettingsUiTest {
         val list = compose.onNode(hasScrollToIndexAction())
         list.performScrollToNode(hasText("Remove demo data"))
         compose.onNodeWithText("Remove demo data").performClick()
-        compose.pressNativeBack(hasText("Remove all demo personal data?"))
+        pressBack()
         compose.onNodeWithText("Remove all demo personal data?").assertDoesNotExist()
         compose.runOnIdle {
             assertNull(removalResult)
@@ -146,7 +147,7 @@ class SettingsUiTest {
         list.performScrollToNode(hasContentDescription("About Reduced motion"))
         compose.onNodeWithContentDescription("About Reduced motion").performClick()
         compose.onNodeWithText("Reduced motion disables touch ripples", substring = true).assertExists()
-        compose.pressNativeBack(hasText("Reduced motion disables touch ripples", substring = true))
+        pressBack()
         compose.onNodeWithText("Reduced motion disables touch ripples", substring = true).assertDoesNotExist()
         compose.runOnIdle { assertEquals(0, backs) }
 

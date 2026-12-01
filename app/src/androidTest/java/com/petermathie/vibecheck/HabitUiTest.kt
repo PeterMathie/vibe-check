@@ -32,6 +32,7 @@ import androidx.compose.ui.test.*
 import androidx.room.Room
 import androidx.room.withTransaction
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.espresso.Espresso.pressBack
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.petermathie.vibecheck.data.local.*
@@ -830,7 +831,7 @@ class HabitUiTest {
         input("Maximum goal").performTextInput("30")
         compose.onNodeWithContentDescription("Measurement type").performScrollTo().performClick()
         menuOption("Number").assertIsSelected()
-        compose.pressNativeBack(isPopup())
+        pressBack()
         compose.onAllNodes(isPopup()).assertCountEquals(0)
         input("Measurement name").assertTextContains("Time practised")
         input("Unit (optional)").assertTextContains("min")
