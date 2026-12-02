@@ -37,6 +37,14 @@ public class RenderLauncherIcons {
                 exchange.getResponseHeaders().set("Cache-Control", "no-store");
                 exchange.sendResponseHeaders(200, body.length);
                 exchange.getResponseBody().write(body);
+            } else if (route.startsWith("/assets/") && exchange.getRequestMethod().equals("GET")
+                    && sizes.containsKey(route.substring("/assets/".length()))) {
+                byte[] body = Files.readAllBytes(root.resolve("app/src/main/res")
+                        .resolve(route.substring("/assets/".length())));
+                exchange.getResponseHeaders().set("Content-Type", "image/png");
+                exchange.getResponseHeaders().set("Cache-Control", "no-store");
+                exchange.sendResponseHeaders(200, body.length);
+                exchange.getResponseBody().write(body);
             } else if (route.startsWith("/assets/") && exchange.getRequestMethod().equals("POST")) {
                 String name = route.substring("/assets/".length());
                 Integer size = sizes.get(name);
@@ -74,12 +82,14 @@ public class RenderLauncherIcons {
             <title>Vibe Check launcher artwork</title>
             <style>
               body { background: #141922; color: #fff; font: 16px system-ui; padding: 24px; }
-              img { display: block; width: 288px; height: 288px; margin: 20px 0; }
+              img, canvas { display: block; width: 288px; height: 288px; margin: 20px 0; }
               button { padding: 12px 20px; font: inherit; }
             </style>
             <h1>Flat Vibe Check launcher icon</h1>
             <p>Edit <code>docs/artwork/launcher-icon.svg</code>, then regenerate every Android variant.</p>
             <img src="/icon.svg" alt="Original Vibe Check heart-and-brain artwork in flat colours without glow">
+            <h2>Phone-style circular mask</h2>
+            <canvas id="circle" width="432" height="432" aria-label="Actual adaptive foreground in a circular launcher mask"></canvas>
             <button id="generate">Generate Android icons</button>
             <p id="status" role="status">Ready.</p>
             <script>
@@ -89,9 +99,26 @@ public class RenderLauncherIcons {
               const svg = svgDocument.documentElement;
               svg.setAttribute("width", size * 4);
               svg.setAttribute("height", size * 4);
+              const measurement = document.importNode(svg, true);
+              measurement.style.position = "absolute";
+              measurement.style.visibility = "hidden";
+              document.body.appendChild(measurement);
+              let bounds;
+              try {
+                bounds = measurement.querySelector("#mark").getBBox();
+              } finally {
+                measurement.remove();
+              }
+              if (!(bounds.width > 0 && bounds.height > 0)) throw new Error("Empty launcher artwork");
+              const centreX = bounds.x + bounds.width / 2;
+              const centreY = bounds.y + bounds.height / 2;
               if (mode === "foreground" || mode === "monochrome") {
                 svgDocument.getElementById("background").remove();
-                svg.setAttribute("viewBox", "-36 -36 504 504");
+                // Keep the original mark within Android's central 66dp safe circle on its 108dp layer.
+                svg.setAttribute("viewBox", `${centreX - 264} ${centreY - 264} 528 528`);
+              } else {
+                svgDocument.getElementById("mark").setAttribute("transform",
+                  `translate(${216 - centreX} ${216 - centreY})`);
               }
               if (mode === "monochrome") {
                 svgDocument.querySelectorAll("#ring path").forEach(arc => {
@@ -146,7 +173,28 @@ public class RenderLauncherIcons {
                   { method: "POST", body: await rasterize(source, size, mode) });
                 if (!result.ok) throw new Error("Could not save " + name + ": HTTP " + result.status);
               }
+              await showCircle();
               return assets.length;
+            }
+            async function showCircle() {
+              const image = new Image();
+              await new Promise((resolve, reject) => {
+                image.onload = resolve;
+                image.onerror = () => reject(new Error("Could not load adaptive foreground"));
+                image.src = "/assets/drawable-nodpi/ic_launcher_foreground.png";
+              });
+              const canvas = document.getElementById("circle");
+              const context = canvas.getContext("2d");
+              context.clearRect(0, 0, 432, 432);
+              context.save();
+              context.beginPath();
+              context.arc(216, 216, 216, 0, Math.PI * 2);
+              context.clip();
+              context.fillStyle = "#050A18";
+              context.fillRect(0, 0, 432, 432);
+              // Android draws the 108dp foreground 1.5 times the visible 72dp icon bounds.
+              context.drawImage(image, -108, -108, 648, 648);
+              context.restore();
             }
             document.getElementById("generate").onclick = async () => {
               const button = document.getElementById("generate");

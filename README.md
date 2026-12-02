@@ -69,6 +69,9 @@ your browser, without a separate SVG-rendering dependency:
 
 Open the printed local URL, click **Generate Android icons**, then stop the
 helper with Ctrl+C. The helper only writes the twelve named launcher PNGs.
+It centres the artwork by its vector bounds, pads the adaptive/themed foreground
+inside Android's 66dp safe circle and previews the actual 108dp foreground in a
+72dp circular launcher mask. Round legacy assets also retain the full mark.
 
 ### Isolated Habits review
 
