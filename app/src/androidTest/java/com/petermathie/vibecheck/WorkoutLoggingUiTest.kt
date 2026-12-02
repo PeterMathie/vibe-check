@@ -691,15 +691,20 @@ class WorkoutLoggingUiTest {
             }
         }
 
+        compose.waitUntil(15_000) {
+            compose.onAllNodesWithContentDescription("Set 1 for Handstand").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onAllNodes(hasScrollAction())[0].performScrollToNode(hasText("Delete workout"))
         compose.onNodeWithText("Delete workout").performClick()
         compose.onNodeWithText("Delete workout?").assertIsDisplayed()
         compose.onNodeWithText("Are you sure you want to delete", substring = true).assertIsDisplayed()
-        compose.onNodeWithText("No").performClick()
+        compose.onNodeWithText("No").performSemanticsAction(SemanticsActions.OnClick) { it() }
+        compose.onNodeWithText("Delete workout?").assertDoesNotExist()
         assertTrue(runBlocking { database.editorDao().workouts().first().any { it.id == workoutId } })
 
+        compose.onAllNodes(hasScrollAction())[0].performScrollToNode(hasText("Delete workout"))
         compose.onNodeWithText("Delete workout").performClick()
-        compose.onNodeWithText("Yes, delete").performClick()
+        compose.onNodeWithText("Yes, delete").performSemanticsAction(SemanticsActions.OnClick) { it() }
         compose.waitUntil(15_000) {
             deleted && runBlocking {
                 database.editorDao().workouts().first().none { it.id == workoutId }

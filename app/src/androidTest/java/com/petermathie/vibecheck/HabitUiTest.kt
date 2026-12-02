@@ -1,8 +1,6 @@
 package com.petermathie.vibecheck
 
 import android.content.Context
-import android.view.KeyEvent
-import android.view.WindowManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -23,6 +21,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.InterceptPlatformTextInput
+import androidx.compose.ui.platform.AbstractComposeView
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.SemanticsActions
@@ -34,9 +34,10 @@ import androidx.room.Room
 import androidx.room.withTransaction
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.Root
-import androidx.test.espresso.action.ViewActions.pressKey
-import androidx.test.espresso.matcher.ViewMatchers.isRoot
+import androidx.test.espresso.action.ViewActions.pressBack as pressBackKey
+import androidx.test.espresso.matcher.RootMatchers.withDecorView
+import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
+import androidx.test.espresso.matcher.ViewMatchers.isRoot as isViewRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.petermathie.vibecheck.data.local.*
@@ -54,14 +55,13 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.awaitCancellation
 import org.junit.Assert.*
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.hamcrest.Description
-import org.hamcrest.TypeSafeMatcher
 
 @RunWith(AndroidJUnit4::class)
 class HabitUiTest {
@@ -327,6 +327,7 @@ class HabitUiTest {
     }
 
     @Test(timeout = 120_000)
+    @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
     fun dailyTextInputsStayUnboxedAndRightAlignedInEveryState() {
         createDatabase()
         val vm = lifecycle.own(EditorViewModel(database))
@@ -334,8 +335,11 @@ class HabitUiTest {
         compose.setContent {
             VibeCheckTheme(palette) {
                 key(palette) {
-                    Box(Modifier.width(300.dp).background(Color.Magenta)) {
-                        HabitDailyInput(vm, number, null, LocalDate.now().toEpochDay(), Color.Red)
+                    // Keep keyboard window movement out of focused-field pixel assertions.
+                    InterceptPlatformTextInput(interceptor = { _, _ -> awaitCancellation() }) {
+                        Box(Modifier.width(300.dp).background(Color.Magenta)) {
+                            HabitDailyInput(vm, number, null, LocalDate.now().toEpochDay(), Color.Red)
+                        }
                     }
                 }
             }
@@ -832,15 +836,10 @@ class HabitUiTest {
         input("Maximum goal").performTextInput("30")
         compose.onNodeWithContentDescription("Measurement type").performScrollTo().performClick()
         menuOption("Number").assertIsSelected()
-        onView(isRoot()).inRoot(object : TypeSafeMatcher<Root>() {
-            override fun describeTo(description: Description) {
-                description.appendText("the focused popup window")
-            }
-
-            override fun matchesSafely(root: Root): Boolean =
-                root.windowLayoutParams.orNull()?.type == WindowManager.LayoutParams.TYPE_APPLICATION_SUB_PANEL &&
-                    root.decorView.hasWindowFocus()
-        }).perform(pressKey(KeyEvent.KEYCODE_BACK))
+        // The popup is attached to a dialog, outside Espresso's default activity-root matcher.
+        onView(isViewRoot())
+            .inRoot(withDecorView(isAssignableFrom(AbstractComposeView::class.java)))
+            .perform(pressBackKey())
         compose.onAllNodes(isPopup()).assertCountEquals(0)
         input("Measurement name").assertTextContains("Time practised")
         input("Unit (optional)").assertTextContains("min")
@@ -994,17 +993,17 @@ class HabitUiTest {
         captureFixture("habits-measurement-locked-settings")
         chooseGoal("At least")
         input("Goal value").performTextInput("10")
-        button("Done").performClick()
-        compose.onNodeWithContentDescription("Close").performClick()
+        button("Done").performSemanticsAction(SemanticsActions.OnClick) { it() }
+        compose.onNodeWithContentDescription("Close").performSemanticsAction(SemanticsActions.OnClick) { it() }
         compose.onNodeWithText("Save changes?").assertExists()
         assertExitActionsShareRow("Keep editing", "Discard", "Save")
-        compose.onNodeWithContentDescription("Close").performClick()
+        compose.onNodeWithContentDescription("Close").performSemanticsAction(SemanticsActions.OnClick) { it() }
         input("Habit name").assertTextContains("Unsaved")
-        compose.onNodeWithContentDescription("Close").performClick()
+        compose.onNodeWithContentDescription("Close").performSemanticsAction(SemanticsActions.OnClick) { it() }
         compose.onNodeWithText("Save changes?").assertExists()
         button("Keep editing").performClick()
         input("Habit name").assertTextContains("Unsaved")
-        compose.onNodeWithContentDescription("Close").performClick()
+        compose.onNodeWithContentDescription("Close").performSemanticsAction(SemanticsActions.OnClick) { it() }
         button("Discard").performClick()
         assertEquals(tracker, runBlocking { database.editorDao().trackers().first().single() })
         assertEquals(number, runBlocking { database.editorDao().fields().first().single() })
@@ -1493,12 +1492,14 @@ class HabitUiTest {
             }
         }
         input("Habit name").performTextReplacement("Edited")
-        button("Save").performClick()
+        button("Save").performSemanticsAction(SemanticsActions.OnClick) { it() }
+        compose.runOnIdle { assertEquals(1, attempts) }
         compose.onNodeWithText("Fixture save rejected").assertExists()
         input("Habit name").assertTextContains("Edited")
         assertEquals(tracker, runBlocking { database.editorDao().trackers().first().single() })
-        button("Save").performClick()
+        button("Save").performSemanticsAction(SemanticsActions.OnClick) { it() }
         awaitSaved { database.editorDao().trackers().first().single().name == "Edited" }
+        compose.runOnIdle { assertEquals(2, attempts) }
     }
 
     @Test(timeout = 120_000)
@@ -1553,6 +1554,9 @@ class HabitUiTest {
         button("Archive").performClick()
         button("Archive").performClick()
         awaitSaved { database.editorDao().trackers().first().single().isArchived }
+        compose.waitUntil(15_000) {
+            compose.onAllNodesWithText("Archived habits").fetchSemanticsNodes().isNotEmpty()
+        }
         button("Delete").performScrollTo().performClick()
         button("Delete permanently").performClick()
         awaitSaved { database.editorDao().trackers().first().isEmpty() }
