@@ -1,6 +1,15 @@
 # Beta testing
 
-Use the debug APK from the branch or Android Actions run being reviewed, and record its source revision and build identity. Install `app-debug.apk` on Android. This is a debug beta, not a signed store release.
+For a phone update, use the signed `Vibe-Check-beta.apk` from a published
+[beta release](https://github.com/PeterMathie/vibe-check/releases). Beta
+`0.5.0-beta.1` uses the same package and signing key as Beta 3 with a higher
+version code. Back up JSON and separately preserve photos/videos before an
+in-place update; do not uninstall or clear app storage.
+
+For development review, use the debug APK from the branch or Android Actions
+run being reviewed and record its source revision and build identity.
+`app-debug.apk` is a disposable review build, not the signed phone update;
+do not replace an installed signed beta with it.
 
 Release versioning, migration gates and unsigned build checks are documented in
 [RELEASE.md](RELEASE.md).

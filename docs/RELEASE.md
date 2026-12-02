@@ -6,10 +6,10 @@ defines the release gates; it does not authorise signing, publishing or merging.
 ## Current version
 
 - Application ID: `com.petermathie.vibecheck`
-- Release identity: **Vibe Check 0.4.0 Beta 3**
-- Version name: `0.4.0-beta.3`
-- Version code: `6`
-- Room schema version: `15`
+- Release identity: **Vibe Check 0.5.0 Beta 1**
+- Version name: `0.5.0-beta.1`
+- Version code: `7`
+- Room schema version: `20`
 - Minimum Android SDK: `23`
 - Target Android SDK: `36`
 
@@ -39,7 +39,7 @@ Before distributing a build:
 5. Install over the previous distributed build and verify launch and data
    access on an emulator and a real phone.
 
-The repository contains Room migrations through schema version 15 and tests for
+The repository contains Room migrations through schema version 20 and tests for
 the recent migration chain. Distribution to an authentic version-1 install is
 blocked by DATA-01 until an authentic v1 schema/database fixture is available;
 the repository must not substitute an invented fixture. The v5 historical
@@ -58,6 +58,32 @@ files from Vibe Trainer do not update or transfer automatically. Export
 structured JSON and photos from the old app before moving. Vibe Check continues
 to import version-1 backups whose envelope is `format: "vibe-trainer"`; that
 legacy value is intentionally stable compatibility data, not current branding.
+
+## Vibe Check 0.5.0 Beta 1
+
+This owner-requested phone-testing prerelease includes the merged programme,
+logger, Habits, Progress, Body and More refinements since Beta 3, plus:
+
+- the original heart-and-brain launcher artwork recreated as an editable SVG,
+  with its original brain folds and segmented ring retained in flat colours
+  without glow or shading;
+- inline Settings groups and compact, filterable, guarded workout History; and
+- independent exercise/variant configuration, muscle mappings and Distance,
+  with omission-aware legacy imports and preserved historical snapshots.
+
+Room 20 has a committed forward migration chain from the published Beta 3's
+Room 15. New programme-name and Distance fields are not fabricated for old
+history. New exports require an app that understands the Room 20 fields;
+older version-1 imports remain supported.
+
+Use the existing beta certificate and an in-place upgrade from Beta 3.
+Back up structured JSON and separately preserve photos/videos first.
+Real-phone upgrade, timer, notification and vibration QA remain the owner's
+acceptance gate; CI and synthetic emulator results do not claim that acceptance.
+Authentic Vibe Trainer/v1 upgrades and Play publication remain outside scope.
+
+The published release notes own the final commit, validation evidence and APK
+checksum; do not treat an uncreated candidate download as available.
 
 ## Vibe Check 0.4.0 Beta 3
 
