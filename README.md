@@ -1,12 +1,15 @@
 # Vibe Check
 
-**Vibe Check 0.4.0 Beta 3**
+**Vibe Check**
 
 Native, local-first Android strength, flexibility and open-ended activity tracking.
 
-## Download Vibe Check Beta APK
+## Download Vibe Check Beta APKs
 
-[Download Vibe Check 0.4.0 Beta 3](https://github.com/PeterMathie/vibe-check/releases/download/v0.4.0-beta.3/Vibe-Check-beta.apk)
+Find the current signed APK in the
+[published beta releases](https://github.com/PeterMathie/vibe-check/releases).
+
+Previous release: [Download Vibe Check 0.4.0 Beta 3](https://github.com/PeterMathie/vibe-check/releases/download/v0.4.0-beta.3/Vibe-Check-beta.apk)
 or review the [Beta 3 release notes](https://github.com/PeterMathie/vibe-check/releases/tag/v0.4.0-beta.3).
 
 APK SHA-256: `6dd27ca2b26e8ed8b7e0395f22a3abf8cbce34945c427da52f45cd437e7958bf`
@@ -31,8 +34,8 @@ The greenfield architecture uses Kotlin, Jetpack Compose, Room, Hilt and an expl
 Visual styling is isolated behind semantic tokens and interchangeable palettes. Production builds seed application knowledge but no personal programmes or history; debug builds add removable representative data.
 
 See [`docs/PRODUCT_REQUIREMENTS.md`](docs/PRODUCT_REQUIREMENTS.md) for the product contract.
-The current Android identity is `com.petermathie.vibecheck`, version `0.4.0-beta.3`
-(`versionCode 6`). This is a distinct install from the former Vibe Trainer
+The current source Android identity is `com.petermathie.vibecheck`, version `0.5.0-beta.1`
+(`versionCode 7`). This is a distinct install from the former Vibe Trainer
 package; use its JSON export/import flow to move structured records.
 
 For the current implementation, verified builds and agent-ready tasks, start with
@@ -52,6 +55,20 @@ The muscle diagram uses real male/female front/back SVG muscle path data adapted
 - Storage: local-first on-device SQLite
 
 Pushing to `develop` triggers a GitHub Actions debug APK build.
+
+### Launcher artwork
+
+The editable source is [`docs/artwork/launcher-icon.svg`](docs/artwork/launcher-icon.svg).
+It traces the original ring, heart and brain folds in solid colours, without
+glow or shading. Regenerate the adaptive, themed and legacy density PNGs with JDK 17 and
+your browser, without a separate SVG-rendering dependency:
+
+```sh
+"$JAVA_HOME/bin/java" --add-modules jdk.httpserver .github/scripts/RenderLauncherIcons.java
+```
+
+Open the printed local URL, click **Generate Android icons**, then stop the
+helper with Ctrl+C. The helper only writes the twelve named launcher PNGs.
 
 ### Isolated Habits review
 

@@ -11,6 +11,12 @@ The notice currently covers:
 - an engineering inventory of the resolved Android release runtime dependency
   families and declared licences.
 
+  Complete runtime licence and NOTICE texts are bundled in
+  `app/src/main/assets/RUNTIME_LICENSES.txt`. This includes DataStore's shaded
+  Protocol Buffers BSD notice, which is not covered by AndroidX's Apache licence,
+  and the pinned desugaring project's GPL/Classpath text and supplemental
+  exceptions. Exact upstream source references are recorded in the notice source.
+
 Regenerate the runtime graph before every external release:
 
 ```text

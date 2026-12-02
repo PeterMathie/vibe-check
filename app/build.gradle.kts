@@ -15,8 +15,8 @@ android {
         applicationId = "com.petermathie.vibecheck"
         minSdk = 23
         targetSdk = 36
-        versionCode = 6
-        versionName = "0.4.0-beta.3"
+        versionCode = 7
+        versionName = "0.5.0-beta.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
